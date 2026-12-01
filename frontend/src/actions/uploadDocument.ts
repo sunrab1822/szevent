@@ -1,6 +1,11 @@
 import { getAllDocuments } from "./getAllDocuments";
+import { isDocxFile } from "../utils/documentUpload";
 
 export const uploadDocument = async (file: File, type: number): Promise<boolean> => {
+    if (!isDocxFile(file)) {
+        return false;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
     formData.append("type", String(type));

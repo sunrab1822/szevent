@@ -252,7 +252,7 @@ const ChatHistory = ({ eventData, mode, readOnly = false }: ChatHistoryProps) =>
     const selectMention = (mentionableUser: User) => {
         if (!mentionSearch) return;
 
-        const displayName = mentionableUser.displayName || mentionableUser.name;
+        const displayName = mentionableUser.displayName;
         const mentionText = `@${displayName} `;
         const newInput = `${input.slice(0, mentionSearch.start)}${mentionText}${input.slice(mentionSearch.end)}`;
         const newCaretPosition = mentionSearch.start + mentionText.length;

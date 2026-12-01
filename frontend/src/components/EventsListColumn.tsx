@@ -35,11 +35,11 @@ const EventsListColumn = ({ name, color, events, datasheetPathPrefix = "" }: Eve
                         <div className="flex flex-row items-center gap-2 text-sm">
                             <img
                                 src={event.assigned_user[0]?.picture}
-                                alt={event.assigned_user[0]?.name}
+                                alt={event.assigned_user[0]?.displayName}
                                 className="h-7 w-7 flex-shrink-0 rounded-full object-cover"
                             />
 
-                            <p>{event.assigned_user[0]?.name}</p>
+                            <p>{event.assigned_user[0]?.displayName}</p>
                         </div>
                     )}
                 </Link>

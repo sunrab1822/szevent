@@ -121,7 +121,7 @@ const SettingsPage = () => {
                         <div className="relative">
                             <img
                                 src={displayedImage}
-                                alt={user.displayName || user.name}
+                                alt={user.displayName}
                                 className="h-36 w-36 rounded-2xl object-cover shadow-sm"
                             />
                             {/* <div className="bg-primary-light absolute right-3 bottom-3 flex h-9 w-9 items-center justify-center rounded-full text-white shadow-sm">
@@ -129,7 +129,7 @@ const SettingsPage = () => {
                             </div> */}
                         </div>
                         <div className="text-center">
-                            <p className="text-sm font-semibold text-[#3e484c]">{user.displayName || user.name}</p>
+                            <p className="text-sm font-semibold text-[#3e484c]">{user.displayName}</p>
                             <p className="text-xs text-[#3e484c]/50">{user.email}</p>
                         </div>
                     </div>

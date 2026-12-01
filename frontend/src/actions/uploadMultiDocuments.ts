@@ -1,4 +1,10 @@
+import { isDocxFile } from "../utils/documentUpload";
+
 export const uploadMultiDocuments = async (eventId: number, files: File[]): Promise<boolean> => {
+    if (!files.every(isDocxFile)) {
+        return false;
+    }
+
     const formData = new FormData();
     formData.append("id", String(eventId));
 

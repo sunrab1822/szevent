@@ -9,6 +9,7 @@ import FamulusPriceAssignPage from "./pages/famulus/FamulusPriceAssignPage";
 import OfferReviewPage from "./pages/OfferReviewPage";
 import { offerReviewPageLoader } from "./loaders/offerReviewPageLoader";
 import SettingsPage from "./pages/SettingsPage";
+import DashboardPage from "./pages/DashboardPage";
 
 export const famulusRouter = [
     {
@@ -17,7 +18,7 @@ export const famulusRouter = [
         id: "public",
         children: [
             {
-                element: <div />,
+                element: <DashboardPage />,
                 index: true,
                 path: "/",
             },

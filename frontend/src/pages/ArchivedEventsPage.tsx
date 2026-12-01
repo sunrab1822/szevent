@@ -100,7 +100,9 @@ const ArchivedEventsPage = () => {
                             <p className="line-clamp-2 text-sm text-[#3e484c]/70">{event.status}</p>
                             <div className="mt-auto flex flex-col gap-1 text-sm text-[#3e484c]/60">
                                 <span>{formatEventDate(event.startDate)}</span>
-                                {event.assigned_user && event.assigned_user.length > 0 && <span>{event.assigned_user[0]?.name}</span>}
+                                {event.assigned_user && event.assigned_user.length > 0 && (
+                                    <span>{event.assigned_user[0]?.displayName}</span>
+                                )}
                             </div>
                         </Link>
                     ))}

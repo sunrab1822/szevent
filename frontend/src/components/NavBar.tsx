@@ -185,7 +185,7 @@ const NavBar = () => {
                         className="mobile:h-10 mobile:w-10 h-9 w-9 flex-shrink-0 rounded-full object-cover"
                     />
                     <div className="tablet:flex hidden max-w-[220px] min-w-0 flex-col gap-1">
-                        <h2 className="truncate leading-[100%] font-medium">{user.name}</h2>
+                        <h2 className="truncate leading-[100%] font-medium">{user.displayName}</h2>
                         <p className="truncate leading-[100%]">{user.roleName}</p>
                     </div>
                 </div>

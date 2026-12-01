@@ -5,6 +5,7 @@ import { downloadGeneratedDocument } from "../actions/downloadGeneratedDocument"
 import { getNeededDocuments } from "../actions/getNeededDocuments";
 import type { Document } from "../entitys/document";
 import { showActionError } from "../utils/actionFeedback";
+import { DOCX_FILE_ACCEPT, isDocxFile } from "../utils/documentUpload";
 import ConfirmModal from "./ConfirmModal";
 
 interface LegalDocumentReviewModalProps {
@@ -19,8 +20,6 @@ interface ReviewedDocumentState {
     downloaded: boolean;
     uploadedFile: File | null;
 }
-
-const ACCEPTED_FILE_TYPES = ".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 const LegalDocumentReviewModal = ({ eventId, open, onClose, onConfirmSave, confirmLoading }: LegalDocumentReviewModalProps) => {
     const [documents, setDocuments] = useState<Document[]>([]);
@@ -92,10 +91,8 @@ const LegalDocumentReviewModal = ({ eventId, open, onClose, onConfirmSave, confi
     const handleFileChange = (documentId: number, file: File | null) => {
         if (!file) return;
 
-        const lowerCaseName = file.name.toLowerCase();
-        const isAcceptedType = lowerCaseName.endsWith(".docx") || lowerCaseName.endsWith(".pdf");
-
-        if (!isAcceptedType) {
+        if (!isDocxFile(file)) {
+            showActionError("Csak DOCX formátumú dokumentum tölthető fel.");
             return;
         }
 
@@ -176,7 +173,7 @@ const LegalDocumentReviewModal = ({ eventId, open, onClose, onConfirmSave, confi
                 }
             >
                 <div className="mb-4 rounded-lg border border-[#3e484c]/10 bg-[#f7fafb] px-4 py-3 text-sm text-[#3e484c]/80">
-                    Töltse le az összes kapcsolódó dokumentumot legalább egyszer. Módosított `.docx` vagy `.pdf` fájl feltöltése opcionális.
+                    Töltse le az összes kapcsolódó dokumentumot legalább egyszer. Módosított DOCX-fájl feltöltése opcionális.
                 </div>
 
                 <div className="flex max-h-[65vh] flex-col gap-3 overflow-y-auto pr-1">
@@ -243,7 +240,7 @@ const LegalDocumentReviewModal = ({ eventId, open, onClose, onConfirmSave, confi
                                                 {uploadedFile ? "Fájl cseréje" : "Feltöltés"}
                                                 <input
                                                     type="file"
-                                                    accept={ACCEPTED_FILE_TYPES}
+                                                    accept={DOCX_FILE_ACCEPT}
                                                     disabled={!downloaded}
                                                     className="hidden"
                                                     onChange={(event) => {

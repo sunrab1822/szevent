@@ -7,6 +7,7 @@ import { uploadDocument } from "../actions/uploadDocument";
 import { DOCTYPES } from "../entitys/docTypes";
 import { useSelector } from "../redux/store";
 import { showActionError, showActionSuccess } from "../utils/actionFeedback";
+import { DOCX_FILE_ACCEPT, isDocxFile } from "../utils/documentUpload";
 
 const DocumentsPage = () => {
     const { documents } = useSelector((state) => state.documents);
@@ -29,6 +30,12 @@ const DocumentsPage = () => {
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
+
+        if (!isDocxFile(file)) {
+            showActionError("Csak DOCX formátumú dokumentum tölthető fel.");
+            e.target.value = "";
+            return;
+        }
 
         setSelectedFile(file);
         e.target.value = "";
@@ -145,7 +152,7 @@ const DocumentsPage = () => {
                     </div>
 
                     <div className="flex flex-col gap-2">
-                        <input ref={fileInputRef} type="file" accept=".docx,.doc,.pdf" className="hidden" onChange={handleFileSelect} />
+                        <input ref={fileInputRef} type="file" accept={DOCX_FILE_ACCEPT} className="hidden" onChange={handleFileSelect} />
                         <button
                             onClick={() => fileInputRef.current?.click()}
                             disabled={uploading}
@@ -154,6 +161,7 @@ const DocumentsPage = () => {
                             <Upload size={16} />
                             {selectedFile ? "Másik fájl kiválasztása" : "Fájl kiválasztása"}
                         </button>
+                        <p className="text-center text-xs text-[#3e484c]/50">Kizárólag DOCX formátum tölthető fel.</p>
                     </div>
 
                     <div className="flex flex-col gap-1.5">

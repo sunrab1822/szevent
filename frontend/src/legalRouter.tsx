@@ -5,6 +5,7 @@ import { famulusEventsPageLoader } from "./loaders/famulusEventsPageLoader";
 import LegalDatasheetPage from "./pages/legal/LegalDatasheetPage";
 import LegalEventsPage from "./pages/legal/LegalEventsPage";
 import SettingsPage from "./pages/SettingsPage";
+import DashboardPage from "./pages/DashboardPage";
 
 export const legalRouter = [
     {
@@ -13,7 +14,7 @@ export const legalRouter = [
         id: "legal",
         children: [
             {
-                element: <div />,
+                element: <DashboardPage />,
                 index: true,
                 path: "/",
             },

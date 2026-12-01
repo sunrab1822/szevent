@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLoaderData, useNavigate, useParams } from "react-router-dom";
+import { famulusTigOffer } from "../../actions/famulusTigOffer";
 import ConfirmModal from "../../components/ConfirmModal";
 import { famulusNewOffer } from "../../actions/famulusNewOffer";
 import { PRICEVARIANTS } from "../../consts/PriceVariants";
 import type { FamulusPrice, SelectedItem } from "../../entitys/famulusPrice";
 import type { PriceVariantType } from "../../redux/type/PriceVariantType";
 import { useSelector } from "../../redux/store";
+import type { FamulusPriceAssignLoaderData } from "../../loaders/famulusPriceAssignLoader";
 import { showActionError, showActionSuccess } from "../../utils/actionFeedback";
 import { formatFt } from "../../utils/formatFt";
 import { parsePrice } from "../../utils/parsePrice";
@@ -24,8 +26,46 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [saving, setSaving] = useState(false);
     const famulusPrices = useSelector((state) => state.adminPrices.famulusPrices);
+    const selectedEvent = useSelector((state) => state.event.selectedEvent);
+    const { initialOffer, offerLoadFailed } = useLoaderData() as FamulusPriceAssignLoaderData;
     const { id } = useParams();
     const navigate = useNavigate();
+    const isTigFinalization = selectedEvent?.status === "Megvalósult - UF igazolásra vár";
+
+    useEffect(() => {
+        if (!isTigFinalization || !initialOffer) return;
+
+        const hydratedItems = initialOffer.offers.map((offer, index): SelectedItem => {
+            const customPrice = Number(offer.price_per_unit);
+            const catalogPrice = famulusPrices.find((price) => price.name === offer.offer_name);
+            const matchedVariant = catalogPrice
+                ? (PRICEVARIANTS.find((variant) => parsePrice(catalogPrice[variant.key]) === customPrice)?.key ?? "default")
+                : "default";
+            const basePrice = catalogPrice ? parsePrice(catalogPrice[matchedVariant]) : customPrice;
+            const customDiscount =
+                basePrice > 0 ? Math.min(100, Math.max(0, Math.round((1 - customPrice / basePrice) * 100))) : 0;
+
+            return {
+                ...(catalogPrice ?? {
+                    id: -(offer.id || index + 1),
+                    name: offer.offer_name,
+                    default: customPrice,
+                    weekend: customPrice,
+                    external: customPrice,
+                    external_weekend: customPrice,
+                    subtitle: "Korábbi ajánlattétel",
+                }),
+                clientId: `offer-${offer.id}-${index}`,
+                variant: matchedVariant,
+                customPrice,
+                customDiscount,
+                hours: Number(offer.duration),
+            };
+        });
+
+        setSelected(hydratedItems);
+        setComment(initialOffer.comment ?? "");
+    }, [famulusPrices, initialOffer, isTigFinalization]);
 
     const filtered = famulusPrices.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
     const selectedIds = new Set(selected.map((s) => s.id));
@@ -36,6 +76,7 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
             ...prev,
             {
                 ...price,
+                clientId: `price-${price.id}`,
                 variant: "default",
                 customPrice: parsePrice(price.default),
                 customDiscount: 0,
@@ -44,28 +85,30 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
         ]);
     };
 
-    const removeItem = (itemId: number): void => {
-        setSelected((prev) => prev.filter((s) => s.id !== itemId));
-    };
+    const removeItem = useCallback((clientId: string): void => {
+        setSelected((prev) => prev.filter((item) => item.clientId !== clientId));
+    }, []);
 
-    const updateItem = (updated: SelectedItem): void => {
-        setSelected((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-    };
+    const updateItem = useCallback((updated: SelectedItem): void => {
+        setSelected((prev) => prev.map((item) => (item.clientId === updated.clientId ? updated : item)));
+    }, []);
 
-    const handleNewOffer = async () => {
+    const handleSave = async () => {
         if (!id) return;
         const trimmedComment = comment.trim();
         if (selected.length === 0 && trimmedComment.length === 0) return;
 
         setSaving(true);
         try {
-            const success = await famulusNewOffer(Number(id), selected, trimmedComment);
+            const success = isTigFinalization
+                ? await famulusTigOffer(Number(id), selected, trimmedComment)
+                : await famulusNewOffer(Number(id), selected, trimmedComment);
             if (!success) {
                 showActionError();
                 return;
             }
 
-            showActionSuccess("Árajánlat sikeresen elmentve.");
+            showActionSuccess(isTigFinalization ? "UF ajánlat sikeresen véglegesítve." : "Árajánlat sikeresen elmentve.");
             setConfirmOpen(false);
             navigate(`${routePrefix}/datasheet/${id}`);
         } finally {
@@ -76,7 +119,7 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
     const grandTotal = selected.reduce((sum, item) => sum + item.customPrice * item.hours, 0);
     const trimmedComment = comment.trim();
     const isEmptyOffer = selected.length === 0;
-    const canSave = !isEmptyOffer || trimmedComment.length > 0;
+    const canSave = !offerLoadFailed && (!isEmptyOffer || trimmedComment.length > 0);
 
     const columns = useMemo<ColumnsType<SelectedItem>>(
         () => [
@@ -182,7 +225,7 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
                 align: "right",
                 render: (_, item) => (
                     <button
-                        onClick={() => removeItem(item.id)}
+                        onClick={() => removeItem(item.clientId)}
                         className="rounded-lg p-1.5 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600"
                         title="Eltávolítás"
                     >
@@ -191,17 +234,21 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
                 ),
             },
         ],
-        []
+        [removeItem, updateItem]
     );
 
     return (
         <div className="flex min-w-0 w-full flex-col gap-6">
             <ConfirmModal
                 open={confirmOpen}
-                title="Árajánlat mentése"
+                title={isTigFinalization ? "UF ajánlat véglegesítése" : "Árajánlat mentése"}
                 message={
                     <>
-                        <p className="font-medium">Biztosan menteni szeretné az árajánlatot?</p>
+                        <p className="font-medium">
+                            {isTigFinalization
+                                ? "Biztosan véglegesíteni szeretné az UF ajánlatot?"
+                                : "Biztosan menteni szeretné az árajánlatot?"}
+                        </p>
                         <p className="mt-1 text-[#3e484c]/70">
                             {isEmptyOffer ? (
                                 <>Az ajánlat tétel nélkül, a megadott megjegyzéssel kerül elmentésre.</>
@@ -217,17 +264,27 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
                 }
                 confirmText="Mentés"
                 onCancel={() => setConfirmOpen(false)}
-                onConfirm={handleNewOffer}
+                onConfirm={handleSave}
                 confirmLoading={saving}
                 confirmDisabled={!canSave}
             />
 
             <div className="text-[#3e484c]">
-                <h1 className="text-2xl font-bold">Árajánlat hozzárendelése</h1>
+                <h1 className="text-2xl font-bold">
+                    {isTigFinalization ? "UF ajánlat véglegesítése" : "Árajánlat hozzárendelése"}
+                </h1>
                 <p className="mt-0.5 text-sm text-[#3e484c]/60">
-                    Válassza ki a szolgáltatásokat és állítsa be az egyedi árakat az ajánlathoz.
+                    {isTigFinalization
+                        ? "Ellenőrizze és szükség esetén módosítsa a ténylegesen teljesített szolgáltatásokat."
+                        : "Válassza ki a szolgáltatásokat és állítsa be az egyedi árakat az ajánlathoz."}
                 </p>
             </div>
+
+            {offerLoadFailed && isTigFinalization && (
+                <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    A meglévő UF ajánlatot nem sikerült betölteni. A véglegesítés az adatok védelme érdekében nem lehetséges.
+                </div>
+            )}
 
             <div className="grid min-w-0 grid-cols-1 gap-4 min-[1200px]:grid-cols-[340px_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-3">
@@ -303,7 +360,7 @@ const FamulusPriceAssignPage = ({ routePrefix = "" }: FamulusPriceAssignPageProp
 
                     <div className="overflow-hidden rounded-md border border-[#3e484c]/10 bg-white shadow-sm">
                         <Table<SelectedItem>
-                            rowKey="id"
+                            rowKey="clientId"
                             columns={columns}
                             dataSource={selected}
                             pagination={false}

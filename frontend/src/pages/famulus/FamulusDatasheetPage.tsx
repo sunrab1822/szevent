@@ -1,10 +1,8 @@
-import { ChevronDown, DollarSign, Eye, FileText } from "lucide-react";
+import { ChevronDown, DollarSign, Eye, FilePenLine } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { getEvent } from "../../actions/getEvent";
 import { getOfferVersions } from "../../actions/getOfferVersions";
-import { statusChange } from "../../actions/statusChange";
 import ChatHistory from "../../components/ChatHistory";
 import DetailRow from "../../components/DetailRow";
 import OfferVersionsModal from "../../components/OfferVersionsModal";
@@ -12,7 +10,6 @@ import { eventSections } from "../../entitys/datasheetConfig";
 import { EditSelectedEvent } from "../../redux/action/events/editSelectedEvent";
 import { useSelector } from "../../redux/store";
 import StatusHistory from "../../components/StatusHistory";
-import { showActionError, showActionSuccess } from "../../utils/actionFeedback";
 import { isLockedEventStatus } from "../../utils/eventStatus";
 
 interface FamulusDatasheetPageProps {
@@ -55,19 +52,6 @@ const FamulusDatasheetPage = ({ routePrefix = "" }: FamulusDatasheetPageProps) =
         }
     };
 
-    const handleLegalTigAccept = async () => {
-        if (isEventLocked) return;
-
-        const success = await statusChange("legal/TIG", selectedEvent.id);
-        if (!success) {
-            showActionError();
-            return;
-        }
-
-        showActionSuccess("Státusz sikeresen frissítve.");
-        await getEvent(selectedEvent.id);
-    };
-
     return (
         <div className="flex w-full flex-col gap-6">
             <OfferVersionsModal
@@ -93,7 +77,9 @@ const FamulusDatasheetPage = ({ routePrefix = "" }: FamulusDatasheetPageProps) =
                             Árajánlat adása
                         </Link>
                     )}
-                    {!isEventLocked && hasFamulusOfferVersions && (
+                    {!isEventLocked &&
+                        hasFamulusOfferVersions &&
+                        selectedEvent.status !== "Megvalósult - UF igazolásra vár" && (
                         <button
                             className="bg-primary-light flex cursor-pointer flex-row gap-1 rounded-md px-4 py-2 text-white"
                             onClick={handleOpenOfferVersions}
@@ -103,13 +89,13 @@ const FamulusDatasheetPage = ({ routePrefix = "" }: FamulusDatasheetPageProps) =
                         </button>
                     )}
                     {!isEventLocked && selectedEvent.status === "Megvalósult - UF igazolásra vár" && (
-                        <button
+                        <Link
+                            to={`${routePrefix}/assign-price/${selectedEvent.id}`}
                             className="bg-primary-light flex cursor-pointer flex-row gap-1 rounded-md px-4 py-2 text-white"
-                            onClick={handleLegalTigAccept}
                         >
-                            <FileText />
-                            UF Igazolás elfogadva
-                        </button>
+                            <FilePenLine />
+                            UF ajánlat véglegesítése
+                        </Link>
                     )}
                     {/* <button className="bg-primary-light flex cursor-pointer flex-row gap-1 rounded-md px-4 py-2 text-white">
                         <FileText />
@@ -177,11 +163,11 @@ const FamulusDatasheetPage = ({ routePrefix = "" }: FamulusDatasheetPageProps) =
                                         <div className="flex flex-row items-center gap-4">
                                             <img
                                                 src={user.picture}
-                                                alt={user.name}
+                                                alt={user.displayName}
                                                 className="h-10 w-10 flex-shrink-0 rounded-lg object-cover"
                                             />
                                             <div className="flex flex-col">
-                                                <p className="font-semibold">{user.name}</p>
+                                                <p className="font-semibold">{user.displayName}</p>
                                                 <p>{user.roleName}</p>
                                             </div>
                                         </div>

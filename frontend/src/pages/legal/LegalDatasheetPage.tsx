@@ -150,11 +150,11 @@ const LegalDatasheetPage = () => {
                                         <div className="flex flex-row items-center gap-4">
                                             <img
                                                 src={user.picture}
-                                                alt={user.name}
+                                                alt={user.displayName}
                                                 className="h-10 w-10 flex-shrink-0 rounded-lg object-cover"
                                             />
                                             <div className="flex flex-col">
-                                                <p className="font-semibold">{user.name}</p>
+                                                <p className="font-semibold">{user.displayName}</p>
                                                 <p>{user.roleName}</p>
                                             </div>
                                         </div>

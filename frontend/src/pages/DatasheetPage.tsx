@@ -557,7 +557,16 @@ const DatasheetPage = () => {
                                 Műveletek
                             </button>
                         </Dropdown>
-                    ) : null}
+                    ) : (
+                        <button
+                            type="button"
+                            className="border-primary-light text-primary-light flex h-10 cursor-pointer flex-row items-center justify-center gap-1 rounded-md border bg-white px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-[#f1f9fb] max-sm:w-full"
+                            onClick={() => setDocumentsModalOpen(true)}
+                        >
+                            <FileText size={18} />
+                            Dokumentumok
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -627,11 +636,11 @@ const DatasheetPage = () => {
                                         <div className="flex flex-row items-center gap-4">
                                             <img
                                                 src={user.picture}
-                                                alt={user.name}
+                                                alt={user.displayName}
                                                 className="h-10 w-10 flex-shrink-0 rounded-lg object-cover"
                                             />
                                             <div className="flex flex-col">
-                                                <p className="font-semibold">{user.name}</p>
+                                                <p className="font-semibold">{user.displayName}</p>
                                                 <p>{user.roleName}</p>
                                             </div>
                                         </div>

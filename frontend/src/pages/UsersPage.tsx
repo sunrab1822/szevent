@@ -61,7 +61,7 @@ const UsersPage = () => {
             userId: user.id,
             currentRole: user.role,
             selectedRole: user.role,
-            userName: user.name,
+            userName: user.displayName,
         });
     };
 
@@ -112,7 +112,7 @@ const UsersPage = () => {
             key: "displayName",
             width: "35%",
             className: "pl-5",
-            render: (_, record: User) => <span className="text-[12px] font-medium text-gray-800">{record.displayName || record.name}</span>,
+            render: (_, record: User) => <span className="text-[12px] font-medium text-gray-800">{record.displayName}</span>,
         },
         {
             title: "Email",
@@ -150,7 +150,7 @@ const UsersPage = () => {
                         <ShieldCheck size={20} />
                     </button>
                     <button
-                        onClick={() => setDeleting({ id: user.id, name: user.displayName || user.name })}
+                        onClick={() => setDeleting({ id: user.id, name: user.displayName })}
                         className="cursor-pointer rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-500"
                         title="Törlés"
                     >

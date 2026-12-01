@@ -11,6 +11,7 @@ export interface FamulusPrice {
 }
 
 export interface SelectedItem extends FamulusPrice {
+    clientId: string;
     variant: PriceVariantType;
     customPrice: number;
     customDiscount: number;
