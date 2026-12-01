@@ -27,6 +27,7 @@ class StatusController extends Controller
             Status::ARAJANLAT_ELFOGADASRA_VAR,
         ])->with('assignedUser')->get()->values(),
         'inProgress' => Event::search($search)->whereIn('status', [
+            Status::MEGVALOSULASRA_VAR,
             Status::SZERZODESES_ADATOKRA_VAR,
             Status::SZERZODES_ATTNEZESRE_VAR,
             Status::PARTNERI_ALAIRASRA_VAR,

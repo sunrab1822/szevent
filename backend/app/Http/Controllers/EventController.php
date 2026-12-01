@@ -632,7 +632,6 @@ class EventController extends Controller
 
     public function event_completed(Request $req)
     {
-        // TODO start 1 day after complite set status
 
         $event = Event::findOrFail($req->id);
 
@@ -696,8 +695,25 @@ class EventController extends Controller
 
         $event = Event::findOrFail($req->id);
 
-        $previousStatus = $event->status;
+        $version = $this->createVersion($event, 'famulus', null, $req->comment);
 
+        $price = 0;
+        foreach ($req->offers ?? [] as $offer) {
+            $total_price = $offer['hours'] * $offer['customPrice'];
+            FamulusOffers::create([
+                'events_id' => $event->id,
+                'versions_id' => $version->id,
+                'offer_name' => $offer['name'],
+                'duration' => $offer['hours'],
+                'price_per_unit' => $offer['customPrice'],
+                'total_price' => $total_price,
+                'night' => false,
+            ]);
+            $price += $total_price;
+        }
+        $event->famulusPrice = $price;
+
+        $previousStatus = $event->status;
         $event->status = Status::TIG_JOVAHAGYASRA_VAR;
         $event->save();
 
@@ -711,29 +727,29 @@ class EventController extends Controller
         $event = Event::findOrFail($req->id);
 
         $publicQualifiedStatuses = [
-            Status::SZERZODESES_ADATOKRA_VAR,
-            Status::SZERZODES_ATTNEZESRE_VAR,
-            Status::PARTNERI_ALAIRASRA_VAR,
-            Status::EGYETEMI_ALAIRASRA_VAR,
-            Status::SZERZODES_KIKULDESRE_VAR,
-            Status::SZERZODES_ALAIRVA,
-            Status::TIG_JOVAHAGYASRA_VAR,
-            Status::MEGVALOSULT_UF_IGAZOLASRA_VAR,
-            Status::ADATKOZLO_FELKULDESERE_VAR,
-            Status::ADATKOZLO_FELKULDVE,
-
+            Status::SZERZODESES_ADATOKRA_VAR->value,
+            Status::SZERZODES_ATTNEZESRE_VAR->value,
+            Status::PARTNERI_ALAIRASRA_VAR->value,
+            Status::EGYETEMI_ALAIRASRA_VAR->value,
+            Status::SZERZODES_KIKULDESRE_VAR->value,
+            Status::SZERZODES_ALAIRVA->value,
+            Status::TIG_JOVAHAGYASRA_VAR->value,
+            Status::MEGVALOSULT_UF_IGAZOLASRA_VAR->value,
+            Status::ADATKOZLO_FELKULDESERE_VAR->value,
+            Status::ADATKOZLO_FELKULDVE->value,
+            Status::RENDEZVENY_LEZARVA->value,
         ];
 
         $previousStatus = $event->status;
         $statusMessage = $event->qualification == 1 ? 'Külsős-re változás' : 'Belsős-re változás';
 
         if ($event->qualification == 1) {
-            if ($event->status == Status::MEGVALOSULASRA_VAR) {
+            if ($event->status === Status::MEGVALOSULASRA_VAR->value) {
                 $event->status = Status::SZERZODESES_ADATOKRA_VAR;
             }
             $event->qualification = 0;
         } elseif ($event->qualification == 0) {
-            if (in_array($event->status, $publicQualifiedStatuses)) {
+            if (in_array($event->status, $publicQualifiedStatuses, true)) {
                 $event->status = Status::MEGVALOSULASRA_VAR;
             }
             $event->qualification = 1;

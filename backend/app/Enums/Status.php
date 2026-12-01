@@ -15,6 +15,7 @@ enum Status: string
     case LEMONDVA = "Lemondva";
     case JOVAHAGYVA = "Jóváhagyva";
     case MEGVALOSULASRA_VAR = "Megvalósulásra vár";
+    
     case SZERZODESES_ADATOKRA_VAR = "Szerződéses adatokra vár";
     case SZERZODES_ATTNEZESRE_VAR = "Szerződés átnézésre vár"; // jog
     case PARTNERI_ALAIRASRA_VAR = "Partneri aláírásra vár";
